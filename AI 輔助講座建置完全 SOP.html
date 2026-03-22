@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>講座準備 SOP — 教授專用 AI 工具指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --font-body: 'Noto Sans TC', 'PingFang TC', sans-serif;
+  --font-display: 'Noto Serif TC', 'PingFang TC', serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  --color-bg: #ffffff;
+  --color-surface: #f8f9fa;
+  --color-surface-2: #f1f3f4;
+  --color-border: #e0e0e0;
+  --color-divider: #ebebeb;
+  --color-text: #202124;
+  --color-text-muted: #5f6368;
+  --color-text-faint: #9aa0a6;
+
+  --color-primary: #1a73e8;
+  --color-primary-light: #e8f0fe;
+  --color-primary-hover: #1557b0;
+
+  --color-perp: #20BDBE;
+  --color-perp-bg: #e6f9f9;
+  --color-notebooklm: #8B5CF6;
+  --color-notebooklm-bg: #ede9fe;
+  --color-gemini: #EA4335;
+  --color-gemini-bg: #fce8e6;
+  --color-drive: #0D9E48;
+  --color-drive-bg: #e6f4ea;
+
+  --color-step1: #1a73e8;
+  --color-step2: #8B5CF6;
+  --color-step3: #EA4335;
+  --color-step4: #F9AB00;
+  --color-step5: #0D9E48;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.10);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --sidebar-width: 260px;
+  --topbar-height: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-height) + 16px); }
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--color-text);
+  background: var(--color-bg);
+  min-height: 100vh;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: var(--topbar-height);
+  background: white;
+  border-bottom: 1px solid var(--color-border);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 24px;
+  box-shadow: var(--shadow-sm);
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700; color: var(--color-text);
+  text-decoration: none; white-space: nowrap;
+}
+.topbar-logo svg { flex-shrink: 0; }
+.topbar-divider { width: 1px; height: 28px; background: var(--color-border); }
+.topbar-subtitle { font-size: 13px; color: var(--color-text-muted); }
+.topbar-tags { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.tag-perp    { background: var(--color-perp-bg);        color: var(--color-perp); }
+.tag-nlm     { background: var(--color-notebooklm-bg);  color: var(--color-notebooklm); }
+.tag-gemini  { background: var(--color-gemini-bg);      color: var(--color-gemini); }
+.tag-drive   { background: var(--color-drive-bg);       color: var(--color-drive); }
+
+/* ===== LAYOUT ===== */
+.layout { display: flex; padding-top: var(--topbar-height); min-height: 100vh; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  position: fixed; left: 0; top: var(--topbar-height);
+  width: var(--sidebar-width);
+  height: calc(100vh - var(--topbar-height));
+  overflow-y: auto; overflow-x: hidden;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  padding: 16px 0;
+  z-index: 100;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
+
+.nav-section-label {
+  padding: 8px 20px 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-text-faint);
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 20px; cursor: pointer;
+  font-size: 13px; color: var(--color-text-muted);
+  border-radius: 0; transition: all 0.15s;
+  text-decoration: none; border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--color-surface-2); color: var(--color-text); }
+.nav-item.active { background: var(--color-primary-light); color: var(--color-primary); border-left-color: var(--color-primary); font-weight: 500; }
+.nav-item .nav-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.nav-item .nav-num {
+  font-size: 11px; font-weight: 700; min-width: 20px; text-align: center;
+  padding: 1px 5px; border-radius: 4px; background: currentColor;
+  color: white;
+}
+.nav-sub { padding-left: 36px; font-size: 12px; }
+.nav-divider { height: 1px; background: var(--color-divider); margin: 8px 16px; }
+.sidebar-progress {
+  padding: 12px 20px;
+  margin-top: 8px;
+}
+.sidebar-progress-label { font-size: 11px; color: var(--color-text-faint); margin-bottom: 6px; }
+.sidebar-progress-bar { height: 4px; background: var(--color-border); border-radius: 2px; overflow: hidden; }
+.sidebar-progress-fill { height: 100%; background: var(--color-primary); border-radius: 2px; width: 0%; transition: width 0.4s ease; }
+
+/* ===== MAIN CONTENT ===== */
+.main {
+  margin-left: var(--sidebar-width);
+  flex: 1; padding: 40px 60px 80px;
+  max-width: calc(var(--sidebar-width) + 860px);
+}
+
+/* ===== SECTION HEADERS ===== */
+.doc-title {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 700;
+  color: var(--color-text); margin-bottom: 8px;
+}
+.doc-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 32px; display: flex; gap: 16px; flex-wrap: wrap; }
+.doc-meta span { display: flex; align-items: center; gap: 4px; }
+
+.section { margin-bottom: 48px; }
+.section-anchor { display: block; position: relative; top: -80px; visibility: hidden; }
+
+.step-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 20px 24px; border-radius: var(--radius-lg);
+  margin-bottom: 20px; cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.step-header:hover { filter: brightness(0.97); }
+.step-num {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; color: white; flex-shrink: 0;
+}
+.step-title-block { flex: 1; }
+.step-title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.step-subtitle { font-size: 13px; opacity: 0.8; }
+.step-tool-badge {
+  font-size: 12px; font-weight: 600; padding: 4px 12px;
+  border-radius: 20px; background: rgba(255,255,255,0.3);
+}
+.step-toggle { font-size: 18px; transition: transform 0.3s; }
+.step-toggle.open { transform: rotate(180deg); }
+
+.step0 .step-header { background: linear-gradient(135deg, #34a853, #0d9e48); color: white; }
+.step1 .step-header { background: linear-gradient(135deg, #4285f4, #1a73e8); color: white; }
+.step2 .step-header { background: linear-gradient(135deg, #a78bfa, #8B5CF6); color: white; }
+.step3 .step-header { background: linear-gradient(135deg, #f87171, #EA4335); color: white; }
+.step4 .step-header { background: linear-gradient(135deg, #fbbf24, #F9AB00); color: white; }
+.step5 .step-header { background: linear-gradient(135deg, #34d399, #0D9E48); color: white; }
+
+.step-body { display: none; animation: fadeIn 0.2s ease; }
+.step-body.open { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== CONTENT ELEMENTS ===== */
+.content-card {
+  background: white; border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 24px;
+  margin-bottom: 16px; box-shadow: var(--shadow-sm);
+}
+.content-card h3 {
+  font-size: 15px; font-weight: 700; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.content-card p, .content-card li { font-size: 14px; color: var(--color-text); line-height: 1.75; }
+.content-card ul, .content-card ol { padding-left: 20px; }
+.content-card li { margin-bottom: 6px; }
+
+.tool-info-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: var(--radius-md);
+  background: var(--color-surface-2); margin-bottom: 16px;
+  font-size: 13px;
+}
+.tool-info-bar .tool-icon { font-size: 22px; }
+.tool-info-bar a { color: var(--color-primary); text-decoration: none; font-weight: 500; }
+.tool-info-bar a:hover { text-decoration: underline; }
+
+/* ===== STEPS LIST ===== */
+.steps-list { list-style: none; padding: 0; counter-reset: step-counter; }
+.steps-list > li {
+  counter-increment: step-counter;
+  display: flex; gap: 16px;
+  margin-bottom: 20px; position: relative;
+}
+.steps-list > li::before {
+  content: counter(step-counter);
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--color-primary); color: white;
+  font-size: 13px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+}
+.step-content-block { flex: 1; }
+.step-content-block strong { font-weight: 600; }
+.step-content-block .step-detail {
+  margin-top: 8px; padding: 12px 16px;
+  background: var(--color-surface); border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-primary-light);
+  font-size: 13px; color: var(--color-text-muted);
+}
+
+/* Color variations for steps */
+.step1 .steps-list > li::before { background: #1a73e8; }
+.step2 .steps-list > li::before { background: #8B5CF6; }
+.step3 .steps-list > li::before { background: #EA4335; }
+.step4 .steps-list > li::before { background: #F9AB00; }
+.step5 .steps-list > li::before { background: #0D9E48; }
+
+/* ===== PROMPT TEMPLATES ===== */
+.prompt-block {
+  background: #1e1e2e; border-radius: var(--radius-lg);
+  margin: 16px 0; overflow: hidden;
+  border: 1px solid #313244;
+}
+.prompt-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; background: #181825;
+  border-bottom: 1px solid #313244;
+}
+.prompt-label { font-size: 12px; color: #cba6f7; font-family: var(--font-mono); font-weight: 600; }
+.prompt-tool-tag { font-size: 11px; color: #a6adc8; }
+.copy-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 6px;
+  background: #313244; border: none; color: #cdd6f4;
+  cursor: pointer; font-size: 12px; transition: all 0.15s;
+  font-family: var(--font-body);
+}
+.copy-btn:hover { background: #45475a; }
+.copy-btn.copied { background: #a6e3a1; color: #1e1e2e; }
+.prompt-content {
+  padding: 16px 20px;
+  font-family: var(--font-mono);
+  font-size: 13px; line-height: 1.7;
+  color: #cdd6f4; white-space: pre-wrap; word-break: break-word;
+}
+.prompt-var { color: #89dceb; font-style: italic; }
+.prompt-comment { color: #6c7086; }
+
+/* ===== TIP BOX ===== */
+.tip-box {
+  display: flex; gap: 12px; padding: 14px 16px;
+  border-radius: var(--radius-md); margin: 16px 0;
+  background: #fffbeb; border: 1px solid #fde68a;
+}
+.tip-box.info { background: #eff6ff; border-color: #bfdbfe; }
+.tip-box.success { background: #f0fdf4; border-color: #bbf7d0; }
+.tip-box.warning { background: #fff7ed; border-color: #fed7aa; }
+.tip-box.danger { background: #fef2f2; border-color: #fecaca; }
+.tip-icon { font-size: 18px; flex-shrink: 0; line-height: 1.4; }
+.tip-content { font-size: 13px; line-height: 1.65; }
+.tip-content strong { font-weight: 600; display: block; margin-bottom: 2px; }
+
+/* ===== TABLE ===== */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+.data-table th {
+  background: var(--color-surface-2); padding: 10px 14px;
+  text-align: left; font-weight: 600; border: 1px solid var(--color-border);
+  font-size: 12px; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.data-table td { padding: 10px 14px; border: 1px solid var(--color-border); vertical-align: top; line-height: 1.5; }
+.data-table tr:nth-child(even) td { background: var(--color-surface); }
+.data-table .mono { font-family: var(--font-mono); font-size: 12px; color: #1e66f5; background: #eff1f5; padding: 2px 6px; border-radius: 4px; }
+
+/* ===== FOLDER TREE ===== */
+.folder-tree {
+  background: #1e1e2e; border-radius: var(--radius-lg);
+  padding: 20px; font-family: var(--font-mono); font-size: 13px;
+  line-height: 1.9; color: #cdd6f4; margin: 12px 0;
+  border: 1px solid #313244;
+}
+.folder-tree .dir { color: #89b4fa; font-weight: 600; }
+.folder-tree .file { color: #a6e3a1; }
+.folder-tree .comment { color: #6c7086; font-style: italic; }
+.folder-tree .indent { padding-left: 20px; display: block; }
+.folder-tree .indent2 { padding-left: 40px; display: block; }
+.folder-tree .indent3 { padding-left: 60px; display: block; }
+
+/* ===== CHECKLIST ===== */
+.checklist { list-style: none; padding: 0; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--color-divider);
+  font-size: 14px;
+}
+.checklist li:last-child { border-bottom: none; }
+.check-box {
+  width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--color-border);
+  flex-shrink: 0; margin-top: 2px; cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.check-box:hover { border-color: var(--color-primary); }
+.check-box.checked { background: var(--color-primary); border-color: var(--color-primary); }
+.check-box.checked::after { content: '✓'; color: white; font-size: 12px; font-weight: 700; }
+.checklist li.done .check-label { text-decoration: line-through; color: var(--color-text-muted); }
+
+/* ===== TIME ESTIMATE ===== */
+.time-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--color-divider);
+  font-size: 13px;
+}
+.time-bar:last-child { border-bottom: none; }
+.time-label { width: 180px; flex-shrink: 0; color: var(--color-text-muted); }
+.time-track { flex: 1; height: 8px; background: var(--color-surface-2); border-radius: 4px; overflow: hidden; }
+.time-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.time-value { font-weight: 600; min-width: 50px; text-align: right; }
+
+/* ===== INLINE CODE ===== */
+code { font-family: var(--font-mono); font-size: 12px; background: var(--color-surface-2); padding: 2px 6px; border-radius: 4px; color: #d73a49; }
+
+/* ===== PROGRESS TRACKER ===== */
+.progress-banner {
+  background: linear-gradient(135deg, #e8f0fe 0%, #d2e3fc 100%);
+  border: 1px solid #c5d9f8; border-radius: var(--radius-lg);
+  padding: 20px 24px; margin-bottom: 32px;
+  display: flex; align-items: center; gap: 20px;
+}
+.progress-circle {
+  width: 64px; height: 64px; flex-shrink: 0;
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.progress-circle svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+.progress-circle .pct { font-size: 16px; font-weight: 700; color: var(--color-primary); }
+.progress-info h4 { font-size: 15px; font-weight: 700; color: var(--color-primary); margin-bottom: 4px; }
+.progress-info p { font-size: 13px; color: #5f6368; }
+.progress-steps { display: flex; gap: 8px; margin-top: 8px; }
+.prog-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; background: white; border: 2px solid var(--color-border); color: var(--color-text-muted); cursor: pointer; transition: all 0.15s; }
+.prog-dot.done { background: var(--color-primary); border-color: var(--color-primary); color: white; }
+.prog-dot:hover { transform: scale(1.1); }
+
+/* ===== BADGE ===== */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-blue { background: var(--color-primary-light); color: var(--color-primary); }
+.badge-purple { background: var(--color-notebooklm-bg); color: var(--color-notebooklm); }
+.badge-red { background: var(--color-gemini-bg); color: var(--color-gemini); }
+.badge-yellow { background: #fffbeb; color: #d97706; }
+.badge-green { background: var(--color-drive-bg); color: var(--color-drive); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 24px 20px 60px; }
+  .topbar-tags { display: none; }
+  :root { --topbar-height: 56px; }
+}
+
+/* ===== SCROLL INDICATOR ===== */
+.scroll-indicator {
+  position: fixed; top: var(--topbar-height); left: 0; right: 0; z-index: 300;
+  height: 3px; background: var(--color-border);
+}
+.scroll-fill { height: 100%; background: var(--color-primary); width: 0%; transition: width 0.1s; }
+
+/* ===== TOP BUTTON ===== */
+.back-to-top {
+  position: fixed; bottom: 32px; right: 32px; z-index: 200;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--color-primary); color: white; border: none;
+  cursor: pointer; font-size: 18px; box-shadow: var(--shadow-md);
+  display: none; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.back-to-top:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.back-to-top.visible { display: flex; }
+
+h2 { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+h3 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+p { font-size: 14px; line-height: 1.7; margin-bottom: 10px; }
+a { color: var(--color-primary); }
+</style>
+</head>
+<body>
+
+<!-- Scroll progress indicator -->
+<div class="scroll-indicator"><div class="scroll-fill" id="scrollFill"></div></div>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <a class="topbar-logo" href="#top">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#1a73e8"/>
+      <rect x="7" y="8" width="14" height="2" rx="1" fill="white"/>
+      <rect x="7" y="13" width="10" height="2" rx="1" fill="white"/>
+      <rect x="7" y="18" width="12" height="2" rx="1" fill="white"/>
+    </svg>
+    講座準備 SOP
+  </a>
+  <div class="topbar-divider"></div>
+  <div class="topbar-subtitle">教授專用 AI 工具指南 · 2 小時講座版</div>
+  <div class="topbar-tags">
+    <span class="tag tag-perp">🔍 Perplexity</span>
+    <span class="tag tag-nlm">📓 NotebookLM</span>
+    <span class="tag tag-gemini">✨ Gemini</span>
+    <span class="tag tag-drive">📁 Drive</span>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="nav-section-label">文件導覽</div>
+  <a class="nav-item active" href="#overview" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#5f6368"></span> 總覽與使用說明
+  </a>
+  <a class="nav-item" href="#prep" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#0D9E48"></span> 準備工作 · 資料夾架構
+  </a>
+  <div class="nav-divider"></div>
+  <div class="nav-section-label">五大步驟</div>
+  <a class="nav-item" href="#step1" onclick="setActive(this)">
+    <span style="background:#1a73e8;color:white;font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:1px 5px;border-radius:4px;">1</span>
+    Perplexity 主題探索
+  </a>
+  <a class="nav-item nav-sub" href="#step1-prompts" onclick="setActive(this)">└ 提示詞模板 A–C</a>
+  <a class="nav-item" href="#step2" onclick="setActive(this)">
+    <span style="background:#8B5CF6;color:white;font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:1px 5px;border-radius:4px;">2</span>
+    NotebookLM 知識庫
+  </a>
+  <a class="nav-item nav-sub" href="#step2-prompts" onclick="setActive(this)">└ 提示詞模板 D–E</a>
+  <a class="nav-item" href="#step3" onclick="setActive(this)">
+    <span style="background:#EA4335;color:white;font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:1px 5px;border-radius:4px;">3</span>
+    Gemini 講座內容
+  </a>
+  <a class="nav-item nav-sub" href="#step3-prompts" onclick="setActive(this)">└ 提示詞模板 F–I</a>
+  <a class="nav-item" href="#step4" onclick="setActive(this)">
+    <span style="background:#F9AB00;color:white;font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:1px 5px;border-radius:4px;">4</span>
+    簡報製作與修改
+  </a>
+  <a class="nav-item nav-sub" href="#step4-prompts" onclick="setActive(this)">└ 提示詞模板 J–L</a>
+  <a class="nav-item" href="#step5" onclick="setActive(this)">
+    <span style="background:#0D9E48;color:white;font-size:11px;font-weight:700;min-width:20px;text-align:center;padding:1px 5px;border-radius:4px;">5</span>
+    查核清單與 AI 聲明
+  </a>
+  <div class="nav-divider"></div>
+  <div class="nav-section-label">附錄</div>
+  <a class="nav-item" href="#time" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#9aa0a6"></span> 時間分配參考
+  </a>
+  <a class="nav-item" href="#checklist" onclick="setActive(this)">
+    <span class="nav-dot" style="background:#9aa0a6"></span> 互動式查核清單
+  </a>
+  <div class="sidebar-progress">
+    <div class="sidebar-progress-label">文件閱讀進度</div>
+    <div class="sidebar-progress-bar"><div class="sidebar-progress-fill" id="sidebarFill"></div></div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main" id="mainContent">
+  <span class="section-anchor" id="top"></span>
+
+  <!-- ===== OVERVIEW ===== -->
+  <span class="section-anchor" id="overview"></span>
+  <div class="section">
+    <div class="doc-title">教授講座準備 AI 工具 SOP</div>
+    <div class="doc-meta">
+      <span>📅 適用版本：2026 年 3 月</span>
+      <span>⏱ 首次使用約 3–5 小時 · 熟練後約 90 分鐘</span>
+      <span>🎯 適合對象：大學教師 / 研究生助理</span>
+    </div>
+
+    <!-- Progress tracker -->
+    <div class="progress-banner">
+      <div class="progress-circle">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="26" stroke="#c5d9f8" stroke-width="6" fill="none"/>
+          <circle cx="32" cy="32" r="26" stroke="#1a73e8" stroke-width="6" fill="none"
+            stroke-dasharray="163.4" stroke-dashoffset="163.4" id="progressCircle"
+            stroke-linecap="round" style="transition:stroke-dashoffset 0.5s"/>
+        </svg>
+        <span class="pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-info">
+        <h4>整體完成進度</h4>
+        <p>點選下方步驟圓點來追蹤您的完成狀況</p>
+        <div class="progress-steps">
+          <div class="prog-dot" id="pd0" onclick="toggleProgDot(0)" title="準備工作">準</div>
+          <div class="prog-dot" id="pd1" onclick="toggleProgDot(1)" title="Step 1">1</div>
+          <div class="prog-dot" id="pd2" onclick="toggleProgDot(2)" title="Step 2">2</div>
+          <div class="prog-dot" id="pd3" onclick="toggleProgDot(3)" title="Step 3">3</div>
+          <div class="prog-dot" id="pd4" onclick="toggleProgDot(4)" title="Step 4">4</div>
+          <div class="prog-dot" id="pd5" onclick="toggleProgDot(5)" title="Step 5">5</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h3>📌 本 SOP 的用途與設計邏輯</h3>
+      <p>本文件為大學教授設計，協助您在 <strong>2 小時講座</strong>（如通識課、業師演講、研討會）前，使用四個免費 AI 工具，快速建立講座內容與可修改的簡報。</p>
+      <p>四工具的分工邏輯如下：</p>
+      <table class="data-table">
+        <thead><tr><th>工具</th><th>角色定位</th><th>主要用途</th><th>資料來源</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-blue">🔍 Perplexity</span></td><td>外部搜尋引擎</td><td>主題探索、最新趨勢、案例蒐集</td><td>公開網路</td></tr>
+          <tr><td><span class="badge badge-purple">📓 NotebookLM</span></td><td>私有知識庫</td><td>彙整您上傳的資料、生成摘要與 FAQ</td><td>您上傳的檔案</td></tr>
+          <tr><td><span class="badge badge-red">✨ Gemini</span></td><td>寫作與簡報生成</td><td>撰寫講座大綱、正文、生成 Google Slides</td><td>您的指令</td></tr>
+          <tr><td><span class="badge badge-green">📁 Drive</span></td><td>版本管理中心</td><td>儲存所有輸出、版本命名、共享</td><td>您的 Google 帳號</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip-box info">
+      <div class="tip-icon">💡</div>
+      <div class="tip-content">
+        <strong>倫理原則先讀</strong>
+        本 SOP 所有 AI 輸出均為「草稿底料」，正式使用前須經教授本人審閱、事實查核，並在講座投影片或教材上加注 AI 使用聲明（模板見 Step 5）。
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 0: PREP ===== -->
+  <span class="section-anchor" id="prep"></span>
+  <div class="section step0">
+    <div class="step-header" onclick="toggleStep('body0')">
+      <div class="step-num" style="background:rgba(255,255,255,0.25);color:white;">📁</div>
+      <div class="step-title-block">
+        <div class="step-title">準備工作 · Google Drive 資料夾架構</div>
+        <div class="step-subtitle">每場講座開始前 5 分鐘完成 · 建立一次，終生受用</div>
+      </div>
+      <span class="step-tool-badge">Google Drive</span>
+      <span class="step-toggle open" id="toggle0">▼</span>
+    </div>
+    <div class="step-body open" id="body0">
+
+      <div class="content-card">
+        <h3>📂 標準資料夾結構（複製此命名規則）</h3>
+        <p>在 Google Drive 根目錄建立以下結構，<strong>每場講座建立一個子資料夾</strong>：</p>
+        <div class="folder-tree">
+<span class="dir">📁 LECTURES_[您的姓名縮寫]/</span>
+<span class="indent dir">📁 2026_[主題關鍵字]_[場次名稱]/</span>
+<span class="indent2 comment">  # 範例：2026_VR教育_勤益科大通識講座</span>
+<span class="indent2 dir">📁 00_Admin/</span>
+<span class="indent3 file">  AI使用日誌.gdoc</span>
+<span class="indent3 file">  講座基本資訊.gdoc        <span class="comment"># 時間/地點/對象/時數</span></span>
+<span class="indent2 dir">📁 01_Research_Raw/</span>
+<span class="indent3 file">  Perplexity_搜尋結果.gdoc  <span class="comment"># 貼入Perplexity輸出</span></span>
+<span class="indent3 file">  參考文獻清單.gdoc</span>
+<span class="indent3 file">  [上傳的PDF或文章們]</span>
+<span class="indent2 dir">📁 02_NotebookLM/</span>
+<span class="indent3 file">  知識庫摘要.gdoc           <span class="comment"># 從NotebookLM匯出</span></span>
+<span class="indent3 file">  FAQ問答集.gdoc</span>
+<span class="indent2 dir">📁 03_Content_Draft/</span>
+<span class="indent3 file">  講座大綱_v1.gdoc</span>
+<span class="indent3 file">  講座大綱_v2.gdoc          <span class="comment"># Gemini修改後</span></span>
+<span class="indent3 file">  講稿全文_v1.gdoc</span>
+<span class="indent2 dir">📁 04_Slides/</span>
+<span class="indent3 file">  簡報_v1.gslides           <span class="comment"># Gemini生成版</span></span>
+<span class="indent3 file">  簡報_v2_教授修改.gslides  <span class="comment"># 您修改後的版本</span></span>
+<span class="indent3 file">  簡報_FINAL.gslides        <span class="comment"># 最終確認版本</span></span>
+<span class="indent2 dir">📁 05_Final_Delivery/</span>
+<span class="indent3 file">  講座_FINAL.pdf            <span class="comment"># 匯出備份</span></span>
+<span class="indent3 file">  學生講義.gdoc             <span class="comment"># 可選</span></span>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📋 資料夾與檔案命名規則</h3>
+        <table class="data-table">
+          <thead><tr><th>命名元素</th><th>格式</th><th>範例</th></tr></thead>
+          <tbody>
+            <tr><td>講座資料夾</td><td><code>YYYY_主題關鍵字_場次</code></td><td><code>2026_AI工具_勤益通識</code></td></tr>
+            <tr><td>草稿版本</td><td><code>檔名_v數字.副檔名</code></td><td><code>簡報_v2.gslides</code></td></tr>
+            <tr><td>最終版本</td><td><code>檔名_FINAL.副檔名</code></td><td><code>簡報_FINAL.gslides</code></td></tr>
+            <tr><td>AI日誌</td><td><code>AI使用日誌.gdoc</code>（固定名）</td><td>—</td></tr>
+            <tr><td>日期戳記</td><td><code>YYYYMMDD</code>（前綴）</td><td><code>20260322_講稿v1.gdoc</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip-box success">
+        <div class="tip-icon">✅</div>
+        <div class="tip-content">
+          <strong>快速建立捷徑</strong>
+          在 Google Drive 建立一個「<strong>範本資料夾</strong>」，每次新講座時右鍵 → 「製作複本」，資料夾與空白文件即可複用。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 1 ===== -->
+  <span class="section-anchor" id="step1"></span>
+  <div class="section step1">
+    <div class="step-header" onclick="toggleStep('body1')">
+      <div class="step-num">1</div>
+      <div class="step-title-block">
+        <div class="step-title">Perplexity · 主題探索與資料蒐集</div>
+        <div class="step-subtitle">建立講座知識基礎 · 建議投入 20–30 分鐘</div>
+      </div>
+      <span class="step-tool-badge">🔍 Perplexity</span>
+      <span class="step-toggle" id="toggle1">▼</span>
+    </div>
+    <div class="step-body" id="body1">
+
+      <div class="tool-info-bar">
+        <span class="tool-icon">🔍</span>
+        <div>
+          <strong>Perplexity AI</strong> — 入口：<a href="https://www.perplexity.ai" target="_blank">perplexity.ai</a> ·
+          建議使用 <strong>Deep Research 模式</strong>（左下角切換）·
+          免費版每日 3 次 Deep Research，Pro 版無限制
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📋 操作步驟</h3>
+        <ol class="steps-list">
+          <li>
+            <div class="step-content-block">
+              <strong>登入 Perplexity，開新對話</strong>
+              <div class="step-detail">前往 perplexity.ai → 點選「New Thread」→ 建議選擇「Deep Research」模式（回答更完整，含引用來源）</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>使用「提示詞 A」輸入講座主題</strong>
+              <div class="step-detail">貼入下方模板 A，填入您的講座主題、對象、時數，讓 Perplexity 生成主題地圖</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>追問重點子主題（提示詞 B）</strong>
+              <div class="step-detail">針對 Perplexity 回應中的 2–3 個您認為最重要的子主題，各追問一次</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>要求整理「最新數據與案例」（提示詞 C）</strong>
+              <div class="step-detail">大學生特別喜歡新鮮案例，此步驟蒐集 2024–2026 年的實際案例與數據</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>將所有輸出複製到 Drive <code>01_Research_Raw/Perplexity_搜尋結果.gdoc</code></strong>
+              <div class="step-detail">連同來源連結一起貼上，後續 NotebookLM 可引用這些資料</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <span class="section-anchor" id="step1-prompts"></span>
+      <div class="content-card">
+        <h3>📝 提示詞模板 A — 主題地圖生成</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 A · 主題地圖</span>
+            <span class="prompt-tool-tag">Perplexity Deep Research</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptA')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptA">我是一位大學教授，即將對<span class="prompt-var">[學生對象：例如大學部一年級學生，約40人]</span>進行一場 <span class="prompt-var">[2小時]</span> 的講座，主題是「<span class="prompt-var">[您的講座主題]</span>」。
+
+請幫我：
+1. 用繁體中文整理這個主題的「知識地圖」，列出 5–7 個核心子主題
+2. 每個子主題說明：重要性、適合對大學生講解的切入角度、大約需要幾分鐘
+3. 推薦 3–5 個最適合用於講座的「具體案例或故事」（需有明確來源）
+4. 列出這個主題的 3 個「常見迷思」，大學生容易誤解的概念
+
+目標：讓學生在 2 小時後能回答「這個主題解決了什麼問題？為什麼對我的未來有關？」<span class="prompt-comment">
+# 請在回應最後列出所有資料來源的連結或DOI</span></div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 B — 子主題深度探索</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 B · 子主題深挖</span>
+            <span class="prompt-tool-tag">Perplexity 追問</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptB')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptB">針對上面提到的「<span class="prompt-var">[子主題名稱]</span>」，請提供：
+
+1. 更深入的背景知識（適合大學程度）
+2. 2024–2026 年的最新發展或研究
+3. 台灣或亞太地區的在地化案例（若有）
+4. 可以在課堂使用的「互動問題」2–3 個
+5. 適合在簡報呈現的「關鍵數據或圖表說明」
+
+<span class="prompt-comment"># 請引用具體文獻或新聞報導，並附上連結</span></div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 C — 最新案例蒐集</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 C · 最新案例</span>
+            <span class="prompt-tool-tag">Perplexity Deep Research</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptC')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptC">請蒐集「<span class="prompt-var">[講座主題]</span>」在 2024–2026 年間最值得在大學講座引用的案例，條件如下：
+
+1. 真實發生（需有可查證來源）
+2. 具有爭議性或驚奇性（讓學生印象深刻）
+3. 與台灣大學生的生活/就業有關聯性
+4. 涵蓋：成功案例 × 2、失敗或爭議案例 × 1、技術突破 × 1
+
+格式請用表格整理：| 案例名稱 | 時間 | 核心亮點 | 來源連結 |</div>
+        </div>
+      </div>
+
+      <div class="tip-box warning">
+        <div class="tip-icon">⚠️</div>
+        <div class="tip-content">
+          <strong>資料查核提醒</strong>
+          Perplexity 提供的連結和數據必須點開原始連結確認。特別注意：統計數字、年份、引用人名是常見幻覺來源。建議使用 <a href="https://scholar.google.com" target="_blank">Google Scholar</a> 交叉驗證重要數據。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 2 ===== -->
+  <span class="section-anchor" id="step2"></span>
+  <div class="section step2">
+    <div class="step-header" onclick="toggleStep('body2')">
+      <div class="step-num">2</div>
+      <div class="step-title-block">
+        <div class="step-title">NotebookLM · 建立講座私有知識庫</div>
+        <div class="step-subtitle">上傳您的資料，生成精準問答與摘要 · 建議 15–25 分鐘</div>
+      </div>
+      <span class="step-tool-badge">📓 NotebookLM</span>
+      <span class="step-toggle" id="toggle2">▼</span>
+    </div>
+    <div class="step-body" id="body2">
+
+      <div class="tool-info-bar">
+        <span class="tool-icon">📓</span>
+        <div>
+          <strong>Google NotebookLM</strong> — 入口：<a href="https://notebooklm.google.com" target="_blank">notebooklm.google.com</a> ·
+          每個 Notebook 最多 50 個來源 · 完全免費
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📋 操作步驟</h3>
+        <ol class="steps-list">
+          <li>
+            <div class="step-content-block">
+              <strong>建立新 Notebook，命名為「講座主題_YYYYMMDD」</strong>
+              <div class="step-detail">點選「+ New notebook」→ 命名規則與 Drive 資料夾一致，方便對應</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>上傳來源檔案（至少 3–5 份）</strong>
+              <div class="step-detail">
+                可上傳的格式：PDF、Google Doc、Google Slides、網頁 URL、YouTube 影片連結、文字貼上<br>
+                建議來源類型：① 您的舊講義或投影片 ② 相關學術文章 ③ Step 1 的 Perplexity 搜尋結果文件 ④ 教科書章節
+              </div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>點選「Notebook Guide」生成自動摘要</strong>
+              <div class="step-detail">右側面板 → 點選「Notebook guide」→ 選擇「Study guide」或「Briefing doc」讓 NotebookLM 自動整理所有來源的重點</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>使用「提示詞 D」生成課程問題銀行</strong>
+              <div class="step-detail">在聊天框輸入提示詞 D，生成可用於課堂互動的問題集</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>使用「提示詞 E」生成大綱草稿</strong>
+              <div class="step-detail">將所有來源的精華轉為 2 小時講座的結構化大綱</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>將 NotebookLM 輸出複製到 Drive <code>02_NotebookLM/知識庫摘要.gdoc</code></strong>
+              <div class="step-detail">選取 NotebookLM 的回應 → 點「分享或複製」→ 貼到 Drive 文件存檔</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <span class="section-anchor" id="step2-prompts"></span>
+      <div class="content-card">
+        <h3>📝 提示詞模板 D — 課堂互動問題集</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 D · 問題銀行</span>
+            <span class="prompt-tool-tag">NotebookLM 聊天框</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptD')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptD">根據所有上傳的來源資料，幫我生成「<span class="prompt-var">[講座主題]</span>」的課堂互動問題集：
+
+【開場暖身問題】（2 個，適合舉手投票）
+- 目的：了解學生先備知識，建立學習動機
+
+【概念理解問題】（3 個，適合小組討論 3 分鐘）
+- 目的：確認核心概念是否理解
+
+【批判思考問題】（2 個，適合自由發言）
+- 目的：引發深度討論，無標準答案
+
+【課後反思問題】（1 個，可作為 exit ticket）
+- 目的：讓學生整合當日學習
+
+每個問題請附上「參考答案要點」和「出處來源（引用哪份上傳文件）」</div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 E — 2 小時講座大綱草稿</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 E · 大綱生成</span>
+            <span class="prompt-tool-tag">NotebookLM 聊天框</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptE')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptE">根據所有上傳的來源資料，為我生成一份「<span class="prompt-var">[講座主題]</span>」的 2 小時講座大綱：
+
+【基本資訊】
+- 對象：<span class="prompt-var">[大學部X年級，約X人，背景：]</span>
+- 目標：學生講座後能說出「___」和做到「___」
+
+【大綱結構要求】
+- 開場（10 分鐘）：破冰活動 + 學習目標說明
+- 主題一（25 分鐘）：+ 互動活動
+- 主題二（25 分鐘）：+ 案例討論
+- 中場（5 分鐘）：Q&A 或小測驗
+- 主題三（20 分鐘）：+ 實作或演示
+- 綜合討論（10 分鐘）：小組分享
+- 結語與總結（5 分鐘）：學習回顧 + 行動建議
+
+每個段落請標明：① 教學目標 ② 使用的資料來源 ③ 建議的教學方法</div>
+        </div>
+      </div>
+
+      <div class="tip-box info">
+        <div class="tip-icon">💡</div>
+        <div class="tip-content">
+          <strong>NotebookLM 的獨特優勢</strong>
+          所有回答都有「來源引用」，點擊引用號碼可直接跳到原始文件段落確認。這讓您能快速驗證 AI 說的話是否真的出自您上傳的資料。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 3 ===== -->
+  <span class="section-anchor" id="step3"></span>
+  <div class="section step3">
+    <div class="step-header" onclick="toggleStep('body3')">
+      <div class="step-num">3</div>
+      <div class="step-title-block">
+        <div class="step-title">Gemini · 撰寫完整講座內容</div>
+        <div class="step-subtitle">將大綱轉為可用的講稿與教材 · 建議 25–35 分鐘</div>
+      </div>
+      <span class="step-tool-badge">✨ Gemini</span>
+      <span class="step-toggle" id="toggle3">▼</span>
+    </div>
+    <div class="step-body" id="body3">
+
+      <div class="tool-info-bar">
+        <span class="tool-icon">✨</span>
+        <div>
+          <strong>Google Gemini</strong> — 入口：<a href="https://gemini.google.com" target="_blank">gemini.google.com</a> ·
+          建議使用 <strong>Gemini 2.0 Flash</strong>（免費）或 <strong>Gemini 2.5 Pro</strong>（Advanced 付費）·
+          支援直接生成 Google Docs 與 Slides
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📋 操作步驟</h3>
+        <ol class="steps-list">
+          <li>
+            <div class="step-content-block">
+              <strong>前置：將 NotebookLM 大綱貼到新的 Gemini 對話</strong>
+              <div class="step-detail">開啟 gemini.google.com → 新對話 → 先貼入「您的大綱草稿」作為基礎素材</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>使用「提示詞 F」請 Gemini 精煉大綱</strong>
+              <div class="step-detail">Gemini 的語言生成能力比 NotebookLM 更強，可以讓它優化敘事流暢度</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>使用「提示詞 G」生成各段落的「講師備注」</strong>
+              <div class="step-detail">講師備注是站在台上時可以快速瀏覽的口語化提示，不是完整講稿</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>使用「提示詞 H」請 Gemini 直接生成 Google Slides 腳本</strong>
+              <div class="step-detail">Gemini 可輸出「每張投影片的標題 + 內容要點 + 備注」的結構化文字，再轉入 Slides</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>使用「提示詞 I」生成學生講義（可選）</strong>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>點選 Gemini 回應右上角「Create in Docs」儲存到 Drive</strong>
+              <div class="step-detail">Gemini 回應旁邊有「Google Docs 圖示」→ 點選自動建立 Google Doc 並儲存到 Drive</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <span class="section-anchor" id="step3-prompts"></span>
+      <div class="content-card">
+        <h3>📝 提示詞模板 F — 大綱精煉與優化</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 F · 大綱優化</span>
+            <span class="prompt-tool-tag">Gemini</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptF')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptF">以下是我的講座大綱草稿（由 NotebookLM 生成）：
+
+[貼入您的大綱]
+
+請以大學教授的角度，幫我優化這份大綱：
+
+1. 確保「敘事弧線」清晰：開場有鉤子 → 中段有衝突/驚喜 → 結尾有行動呼籲
+2. 每個段落之間加入「過渡銜接語」（例：「說完了OO，讓我們來看看...」）
+3. 找出可以加入「真實故事或類比」的位置，並提出 2–3 個建議
+4. 確保節奏：理論講解不超過 15 分鐘不停，必須穿插互動或案例
+
+輸出格式：修改後的完整大綱（含時間軸），以 Markdown 格式呈現</div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 G — 講師備注生成</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 G · 講師備注</span>
+            <span class="prompt-tool-tag">Gemini</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptG')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptG">根據上面的大綱，為「<span class="prompt-var">[段落名稱]</span>」這個段落生成講師備注：
+
+要求：
+- 口語化、像是對自己說話的提示，不是正式文章
+- 每點不超過 20 字
+- 包含：關鍵數據（需標明來源）、轉場語、互動提示語（例：「這裡可以問學生...」）
+- 標記「換投影片」的時機點
+
+格式：每條備注前用 ▶ 符號，換投影片用 [下一張] 標記</div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 H — Google Slides 腳本</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 H · Slides 腳本</span>
+            <span class="prompt-tool-tag">Gemini</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptH')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptH">根據以下 2 小時講座大綱，為我生成完整的 Google Slides 腳本。
+
+【大綱】：[貼入優化後的大綱]
+
+【格式要求】請為每張投影片輸出：
+---
+投影片編號：[數字]
+標題：[簡短有力，不超過 10 字]
+版面類型：[標題頁 / 子標題 / 重點條列 / 圖表說明 / 引言金句 / 互動問題]
+主要內容（3 點以內，每點不超過 15 字）：
+• 
+• 
+• 
+補充說明（簡報備注欄，講師用）：
+視覺建議：[建議放什麼圖片或圖表]
+---
+
+目標：整份講座約 25–35 張投影片（含封面、目錄、中場、結尾）
+風格：專業但不沉悶，適合大學生，多用數字和案例</div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 I — 學生講義（可選）</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 I · 學生講義</span>
+            <span class="prompt-tool-tag">Gemini</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptI')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptI">根據「<span class="prompt-var">[講座主題]</span>」的講座內容，生成一份 A4 雙面的學生講義：
+
+包含：
+1. 學習目標（3 項）
+2. 課前預習問題（1 個，不超過 50 字）
+3. 重點摘要（每個主題段落各 3–5 個要點）
+4. 重要名詞解釋（5 個）
+5. 課後思考問題（3 個，用於小組討論或作業）
+6. 延伸閱讀資源（書籍 × 2，網站 × 2，影片 × 1）
+
+<span class="prompt-comment"># 語言：繁體中文 / 格式：清楚分欄，適合列印</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 4 ===== -->
+  <span class="section-anchor" id="step4"></span>
+  <div class="section step4">
+    <div class="step-header" onclick="toggleStep('body4')">
+      <div class="step-num">4</div>
+      <div class="step-title-block">
+        <div class="step-title">Google Slides · 簡報製作與可修改技巧</div>
+        <div class="step-subtitle">從 Gemini 腳本轉為可修改的美觀簡報 · 建議 20–30 分鐘</div>
+      </div>
+      <span class="step-tool-badge">📊 Google Slides</span>
+      <span class="step-toggle" id="toggle4">▼</span>
+    </div>
+    <div class="step-body" id="body4">
+
+      <div class="content-card">
+        <h3>📋 操作步驟 · 三條路徑（選一）</h3>
+        <table class="data-table">
+          <thead><tr><th>路徑</th><th>做法</th><th>優點</th><th>缺點</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>路徑 A</strong><br><span class="badge badge-red">推薦 Gemini 新功能</span></td>
+              <td>在 Gemini 直接說「幫我製作 Google Slides」→ 它生成並開啟 Slides</td>
+              <td>最快，約 2 分鐘</td>
+              <td>版型較預設，需手動美化</td>
+            </tr>
+            <tr>
+              <td><strong>路徑 B</strong><br><span class="badge badge-blue">半自動</span></td>
+              <td>使用 Slides 內建「探索（Explore）」功能 + 貼入 Gemini 腳本</td>
+              <td>版型較好控制</td>
+              <td>每張要手動貼入</td>
+            </tr>
+            <tr>
+              <td><strong>路徑 C</strong><br><span class="badge badge-green">最彈性</span></td>
+              <td>下載免費 Slides 主題 → 手動套版 + 貼入內容</td>
+              <td>完全掌控設計</td>
+              <td>費時，約 45–60 分鐘</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="content-card">
+        <h3>📋 路徑 A 詳細步驟：Gemini → Slides 直接生成</h3>
+        <ol class="steps-list">
+          <li>
+            <div class="step-content-block">
+              <strong>在 Gemini 輸入「提示詞 J」→ 生成 Google Slides</strong>
+              <div class="step-detail">Gemini 2.0 Flash 以上支援直接輸出為 Google Slides。點選生成結果旁的「在 Google Slides 中開啟」</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>開啟 Slides 後，套用「講座主題」相符的佈景主題</strong>
+              <div class="step-detail">Slides 選單 → 「幻燈片」→「編輯佈景主題」→ 選擇乾淨的教育風格主題（推薦：Streamline、Focus、Momentum）</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>逐一檢查每張投影片，修正文字超出框架或排版問題</strong>
+              <div class="step-detail">AI 生成的 Slides 常見問題：① 文字過多 ② 字體大小不一致 ③ 圖片佔位符未替換</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>加入您自己的圖片、數據圖或截圖</strong>
+              <div class="step-detail">插入 → 圖片 → 搜尋網路（Google 圖片直接搜尋）或上傳您自己的圖片</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>使用「提示詞 K」請 Gemini 修改特定投影片</strong>
+              <div class="step-detail">選取要修改的投影片文字 → 貼到 Gemini 說「幫我修改這張投影片的標題，讓它更吸引大學生」</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>命名儲存為 <code>簡報_v1.gslides</code>，移至 Drive <code>04_Slides/</code></strong>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <span class="section-anchor" id="step4-prompts"></span>
+      <div class="content-card">
+        <h3>📝 提示詞模板 J — Gemini 直接生成 Slides</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 J · 生成 Slides</span>
+            <span class="prompt-tool-tag">Gemini（需登入 Google 帳號）</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptJ')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptJ">請根據以下講座腳本，幫我製作一份 Google Slides 簡報：
+
+[貼入提示詞H生成的Slides腳本]
+
+製作要求：
+- 風格：專業學術，適合大學講座，不要太花俏
+- 配色：以藍白為主，重點用橘色強調
+- 字體：標題大、內文適中，確保後排學生也能看清楚
+- 每張投影片：最多 5 個要點，每點不超過 15 字
+- 封面投影片：要有講座標題、主講人姓名、日期
+- 最後加一張「謝謝聆聽 / Q&A」投影片
+
+請直接輸出為 Google Slides 格式</div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 K — 修改特定投影片</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 K · 修改單張投影片</span>
+            <span class="prompt-tool-tag">Gemini</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptK')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptK">以下是我的第 <span class="prompt-var">[N]</span> 張投影片的現有內容：
+
+標題：[現有標題]
+內容：[現有內容]
+
+請幫我改寫：
+- 標題改得更有吸引力，像雜誌封面故事的標題
+- 內容精簡至 3 個要點，每點不超過 12 字
+- 加入一個「開場問題」讓講者在展示此投影片時可以先問學生
+- 建議放什麼視覺素材（圖片、圖表或圖示）
+
+<span class="prompt-comment"># 只修改這一張，其他投影片不變</span></div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 L — 整份簡報一致性檢查</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">提示詞 L · 一致性審查</span>
+            <span class="prompt-tool-tag">Gemini</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptL')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptL">以下是我的完整簡報文字內容（共 [N] 張）：
+
+[貼入所有投影片的文字]
+
+請幫我做以下檢查並提出具體修改建議：
+1. 術語一致性：同一個名詞是否有不同寫法？
+2. 難度一致性：是否有某張突然變得太艱澀或太簡單？
+3. 時間合理性：根據內容量，重新估算每張投影片需要幾分鐘，加總是否在 120 分鐘內？
+4. 學習目標對應：每個主要段落是否對應到開場說明的學習目標？
+5. 缺漏檢查：有沒有在文字提到但沒有在投影片呈現的重要內容？
+
+輸出格式：表格，列出問題、位置（第幾張）、建議修改方式</div>
+        </div>
+      </div>
+
+      <div class="tip-box info">
+        <div class="tip-icon">🎨</div>
+        <div class="tip-content">
+          <strong>免費 Slides 主題推薦</strong>
+          可前往 <a href="https://slidescarnival.com" target="_blank">SlidesCarnaval</a> 或 <a href="https://www.slidesgo.com" target="_blank">Slidesgo</a> 下載免費的 Google Slides 主題，再匯入 Google Slides 使用。選擇「Education」或「Academic」類別，風格更適合大學講座。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STEP 5 ===== -->
+  <span class="section-anchor" id="step5"></span>
+  <div class="section step5">
+    <div class="step-header" onclick="toggleStep('body5')">
+      <div class="step-num">5</div>
+      <div class="step-title-block">
+        <div class="step-title">查核清單 · AI 倫理聲明 · 發布</div>
+        <div class="step-subtitle">正式使用前的最後把關 · 建議 10–15 分鐘</div>
+      </div>
+      <span class="step-tool-badge">✅ 最終確認</span>
+      <span class="step-toggle" id="toggle5">▼</span>
+    </div>
+    <div class="step-body" id="body5">
+
+      <div class="content-card">
+        <h3>📋 操作步驟</h3>
+        <ol class="steps-list">
+          <li>
+            <div class="step-content-block">
+              <strong>事實查核（最重要）</strong>
+              <div class="step-detail">
+                重點查核項目：① 所有統計數字（點開原始連結確認）② 人名與職稱 ③ 時間線和歷史事件 ④ 引用語句（不可過度概括）<br>
+                工具：Google Scholar、Perplexity（再次查詢確認）
+              </div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>在投影片封面或第一張加入「AI 協助聲明」</strong>
+              <div class="step-detail">根據您服務機構的規定，選擇下方聲明模板 M 的版本</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>更新 AI 使用日誌（<code>00_Admin/AI使用日誌.gdoc</code>）</strong>
+              <div class="step-detail">記錄使用了哪些工具、輸入了哪些指令，供後續稽核或參考</div>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>將 Slides 複本命名為 <code>簡報_FINAL.gslides</code> 並設定共享連結</strong>
+            </div>
+          </li>
+          <li>
+            <div class="step-content-block">
+              <strong>備份輸出 PDF（檔案 → 下載 → PDF）存至 <code>05_Final_Delivery/</code></strong>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="content-card">
+        <h3>📝 提示詞模板 M — AI 協助聲明（三種版本）</h3>
+        <div class="prompt-block">
+          <div class="prompt-header">
+            <span class="prompt-label">版本 1 · 簡短版（投影片角落）</span>
+            <span class="prompt-tool-tag">直接貼入 Slides</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptM1')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptM1">本講座部分內容由 AI 工具（Perplexity / NotebookLM / Gemini）輔助生成，
+經主講人審閱、查核與修改。所有資料來源如有需要可提供。</div>
+        </div>
+        <div class="prompt-block" style="margin-top:12px;">
+          <div class="prompt-header">
+            <span class="prompt-label">版本 2 · 正式版（學術場合）</span>
+            <span class="prompt-tool-tag">文件首頁</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptM2')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptM2">【AI 工具使用聲明】
+本講座教材於準備過程中使用了以下人工智慧工具：
+• 資料蒐集：Perplexity AI（Deep Research 模式）
+• 知識整理：Google NotebookLM
+• 內容撰寫：Google Gemini
+
+所有 AI 生成內容均經主講人獨立審閱、事實查核及編輯修改。
+講座中的學術主張、觀點詮釋及教學判斷，由主講人完全負責。
+如對特定資料來源有疑問，請於講座後洽詢主講人。
+
+主講人：[姓名] / 日期：[YYYY-MM-DD]</div>
+        </div>
+        <div class="prompt-block" style="margin-top:12px;">
+          <div class="prompt-header">
+            <span class="prompt-label">版本 3 · 用於生成自己的聲明</span>
+            <span class="prompt-tool-tag">Gemini</span>
+            <button class="copy-btn" onclick="copyPrompt(this, 'promptM3')">📋 複製</button>
+          </div>
+          <div class="prompt-content" id="promptM3">我是一位在「<span class="prompt-var">[台灣某大學]</span>」任教的教授，
+準備了一場關於「<span class="prompt-var">[主題]</span>」的 2 小時講座。
+在準備過程中使用了 Perplexity、NotebookLM 和 Gemini 輔助。
+
+請幫我撰寫一段約 80 字的「AI 使用說明」聲明，符合以下條件：
+- 語氣：誠實、專業、不為 AI 道歉也不過度宣傳
+- 明確說明：AI 做了什麼 / 我做了什麼
+- 符合台灣大學學術倫理的語境</div>
+        </div>
+      </div>
+
+      <div class="tip-box danger">
+        <div class="tip-icon">🚫</div>
+        <div class="tip-content">
+          <strong>AI 倫理紅線（必讀）</strong>
+          以下情況不適合使用 AI：① 涉及學生個人資料的內容不可輸入 AI ② 審稿中的未公開研究成果 ③ 學校或機構的機密資料。
+          若講座主題涉及敏感個人故事，AI 輸出需特別謹慎使用。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TIME ESTIMATE ===== -->
+  <span class="section-anchor" id="time"></span>
+  <div class="section">
+    <h2>⏱ 時間分配參考</h2>
+    <div class="content-card">
+      <h3>首次使用完整流程（新主題）</h3>
+      <div class="time-bar">
+        <div class="time-label">準備工作（Drive 架構）</div>
+        <div class="time-track"><div class="time-fill" data-width="8" style="background:#0D9E48;"></div></div>
+        <div class="time-value">10 分鐘</div>
+      </div>
+      <div class="time-bar">
+        <div class="time-label">Step 1 · Perplexity</div>
+        <div class="time-track"><div class="time-fill" data-width="22" style="background:#1a73e8;"></div></div>
+        <div class="time-value">30 分鐘</div>
+      </div>
+      <div class="time-bar">
+        <div class="time-label">Step 2 · NotebookLM</div>
+        <div class="time-track"><div class="time-fill" data-width="18" style="background:#8B5CF6;"></div></div>
+        <div class="time-value">25 分鐘</div>
+      </div>
+      <div class="time-bar">
+        <div class="time-label">Step 3 · Gemini 內容</div>
+        <div class="time-track"><div class="time-fill" data-width="25" style="background:#EA4335;"></div></div>
+        <div class="time-value">35 分鐘</div>
+      </div>
+      <div class="time-bar">
+        <div class="time-label">Step 4 · 簡報製作</div>
+        <div class="time-track"><div class="time-fill" data-width="20" style="background:#F9AB00;"></div></div>
+        <div class="time-value">30 分鐘</div>
+      </div>
+      <div class="time-bar">
+        <div class="time-label">Step 5 · 查核 + 倫理聲明</div>
+        <div class="time-track"><div class="time-fill" data-width="10" style="background:#0D9E48;"></div></div>
+        <div class="time-value">15 分鐘</div>
+      </div>
+      <div class="time-bar" style="border-top:2px solid var(--color-border);padding-top:12px;margin-top:4px;">
+        <div class="time-label" style="font-weight:700;color:var(--color-text);">總計（含人工修改）</div>
+        <div class="time-track"><div class="time-fill" data-width="100" style="background:linear-gradient(90deg,#1a73e8,#8B5CF6,#EA4335);"></div></div>
+        <div class="time-value" style="font-weight:700;">約 2.5 小時</div>
+      </div>
+      <div class="tip-box success" style="margin-top:16px;">
+        <div class="tip-icon">🚀</div>
+        <div class="tip-content"><strong>第二次以後：</strong>若是同主題領域的新講座，複用 NotebookLM 知識庫，時間可縮短至 <strong>60–90 分鐘</strong>。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHECKLIST ===== -->
+  <span class="section-anchor" id="checklist"></span>
+  <div class="section">
+    <h2>☑️ 互動式查核清單</h2>
+    <p style="margin-bottom:16px;">點選每個項目的方框來標記完成狀態，進度會自動儲存在此頁面。</p>
+    <div class="content-card">
+      <h3>📁 準備工作</h3>
+      <ul class="checklist" id="chk0">
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已建立 Drive 資料夾結構（5 個子資料夾）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已建立 AI使用日誌.gdoc</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已確認講座基本資訊（時間/地點/對象/時數）</span></li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h3>🔍 Step 1 · Perplexity</h3>
+      <ul class="checklist">
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已用提示詞 A 生成主題地圖</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已追問 2–3 個子主題（提示詞 B）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已蒐集最新案例（提示詞 C）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已點開原始連結確認關鍵數據的真實性</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已儲存輸出至 01_Research_Raw/</span></li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h3>📓 Step 2 · NotebookLM</h3>
+      <ul class="checklist">
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已建立 Notebook 並上傳 3 份以上來源</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已使用 Notebook Guide 生成自動摘要</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已生成課堂問題集（提示詞 D）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已生成 2 小時大綱草稿（提示詞 E）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已儲存輸出至 02_NotebookLM/</span></li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h3>✨ Step 3 · Gemini 內容</h3>
+      <ul class="checklist">
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已優化大綱（提示詞 F）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已生成講師備注（提示詞 G）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已生成 Slides 腳本（提示詞 H）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已儲存輸出至 03_Content_Draft/</span></li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h3>📊 Step 4 · 簡報</h3>
+      <ul class="checklist">
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已選擇簡報製作路徑（A/B/C）並完成製作</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已用提示詞 L 做一致性檢查</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已確認後排可見性（字體不小於 24pt）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已儲存 v1 和 FINAL 版本至 04_Slides/</span></li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h3>✅ Step 5 · 查核與發布</h3>
+      <ul class="checklist">
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已查核所有統計數字和引用</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已加入 AI 協助聲明（版本 1 或 2）</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已更新 AI 使用日誌</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已備份 PDF 至 05_Final_Delivery/</span></li>
+        <li><div class="check-box" onclick="toggleCheck(this)"></div><span class="check-label">已設定簡報共享連結（可選）</span></li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- Back to top -->
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ===== Step Toggle =====
+function toggleStep(bodyId) {
+  const body = document.getElementById(bodyId);
+  const num = bodyId.replace('body','');
+  const toggle = document.getElementById('toggle'+num);
+  if (body.classList.contains('open')) {
+    body.classList.remove('open');
+    if (toggle) toggle.classList.remove('open');
+  } else {
+    body.classList.add('open');
+    if (toggle) toggle.classList.add('open');
+  }
+}
+
+// ===== Copy Prompts =====
+function copyPrompt(btn, id) {
+  const el = document.getElementById(id);
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ 已複製';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 複製'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ===== Checklist =====
+function toggleCheck(box) {
+  box.classList.toggle('checked');
+  const li = box.closest('li');
+  li.classList.toggle('done');
+}
+
+// ===== Progress Tracker =====
+const progDots = [false,false,false,false,false,false];
+function toggleProgDot(i) {
+  progDots[i] = !progDots[i];
+  document.getElementById('pd'+i).classList.toggle('done', progDots[i]);
+  updateProgress();
+}
+function updateProgress() {
+  const done = progDots.filter(Boolean).length;
+  const pct = Math.round(done / 6 * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  const offset = 163.4 * (1 - pct/100);
+  document.getElementById('progressCircle').style.strokeDashoffset = offset;
+}
+
+// ===== Scroll =====
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  document.getElementById('scrollFill').style.width = pct + '%';
+  document.getElementById('sidebarFill').style.width = pct + '%';
+  document.getElementById('backToTop').classList.toggle('visible', scrollTop > 400);
+});
+
+// ===== Animate time bars on scroll =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.time-fill[data-width]').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.content-card').forEach(el => observer.observe(el));
+
+// ===== Nav active =====
+function setActive(el) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
